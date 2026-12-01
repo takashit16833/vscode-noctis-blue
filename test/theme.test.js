@@ -12,18 +12,31 @@ const opaque = buildTheme(palette, false);
 const transparent = buildTheme(palette, true);
 
 test('alpha variants are derived from palette colors', () => {
-  assert.equal(opaque.colors['editor.inactiveSelectionBackground'],
-    withAlpha(palette.selection, '88'));
-  assert.equal(opaque.colors['editor.selectionHighlightBackground'],
-    withAlpha(palette.focus, '50'));
-  assert.equal(opaque.colors['editor.wordHighlightStrongBackground'],
-    withAlpha(palette.focus, '80'));
   assert.equal(opaque.colors['editor.findMatchBackground'],
     withAlpha(palette.gold, '55'));
   assert.equal(opaque.colors['scrollbarSlider.background'],
     withAlpha(palette.foreground, '40'));
   assert.equal(opaque.colors['minimapSlider.background'],
     withAlpha(palette.foreground, '20'));
+});
+
+test('editor selection and occurrence highlights retain contrast in all four themes', () => {
+  for (const variant of ['classic', 'one-dark']) {
+    const occurrence = variant === 'one-dark' ? palette.oneDark.function : palette.muted;
+    const writeOccurrence = variant === 'one-dark' ? palette.oneDark.function : palette.light;
+    for (const transparent of [false, true]) {
+      const { colors } = buildTheme(palette, transparent, variant);
+      assert.equal(colors['editor.selectionBackground'], withAlpha(palette.editorSelection, 'B3'));
+      assert.equal(colors['editor.inactiveSelectionBackground'], withAlpha(palette.editorSelection, '66'));
+      assert.equal(colors['editor.selectionForeground'], undefined);
+      for (const role of ['selectionHighlight', 'wordHighlight', 'wordHighlightText']) {
+        assert.equal(colors['editor.' + role + 'Background'], withAlpha(occurrence, '26'));
+        assert.equal(colors['editor.' + role + 'Border'], occurrence);
+      }
+      assert.equal(colors['editor.wordHighlightStrongBackground'], withAlpha(occurrence, '40'));
+      assert.equal(colors['editor.wordHighlightStrongBorder'], writeOccurrence);
+    }
+  }
 });
 
 test('sidebar uses the Obsidian background without changing other surfaces', () => {
@@ -38,8 +51,6 @@ test('transparent variant changes only workbench surfaces and declared transluce
   const detailColors = {
     'editor.lineHighlightBackground': withAlpha(palette.line, '80'),
     'editor.inactiveLineHighlightBackground': withAlpha(palette.line, '66'),
-    'editor.selectionBackground': withAlpha(palette.selection, 'A6'),
-    'editor.inactiveSelectionBackground': withAlpha(palette.selection, '80'),
     'list.activeSelectionBackground': withAlpha(palette.focus, 'B3'),
     'list.inactiveSelectionBackground': withAlpha(palette.match, '99'),
     'list.focusBackground': withAlpha(palette.focus, 'B3'),
@@ -78,7 +89,6 @@ test('transparent variant changes only workbench surfaces and declared transluce
   assert.deepEqual(opaque.tokenColors, transparent.tokenColors);
   assert.deepEqual(opaque.semanticTokenColors, transparent.semanticTokenColors);
   assert.equal(opaque.colors['editor.lineHighlightBackground'], palette.line);
-  assert.equal(opaque.colors['editor.selectionBackground'], palette.selection);
   assert.equal(opaque.colors['input.background'], palette.backgroundDeep);
   assert.equal(opaque.colors['agentsChatInput.background'], undefined);
 });

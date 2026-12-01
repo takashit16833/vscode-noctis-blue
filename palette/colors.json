@@ -26,6 +26,7 @@
   "punctuation": "#6694CA",
   "line": "#061536",
   "selection": "#13264B",
+  "editorSelection": "#275AA8",
   "match": "#0B1737",
   "hover": "#060C24",
   "inactiveBackground": "#00091F",

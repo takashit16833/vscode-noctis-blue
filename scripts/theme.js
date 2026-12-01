@@ -12,14 +12,21 @@ function buildTheme(p,transparent,variant='classic'){
   if (oneDark) p = { ...p, ...p.oneDark };
   // One Dark uses blue for the caret/accent, while red syntax roles stay pink.
   const accent = oneDark ? p.function : p.cursor;
+  const occurrence = oneDark ? accent : p.muted;
+  const writeOccurrence = oneDark ? accent : p.light;
 
   const colors={
     "foreground":p.dim,"descriptionForeground":p.foreground,"focusBorder":oneDark?accent:p.foreground,"errorForeground":p.cursor,
     "widget.border":p.border,"selection.background":withAlpha(p.selectionUi,"B2"),
     "editor.foreground":p.foreground,"textCodeBlock.background":p.markdownCodeBlockBackground,"editorCursor.foreground":accent,"editorCursor.background":p.background,
-    "editor.lineHighlightBackground":p.line,"editor.lineHighlightBorder":p.border,"editor.selectionBackground":p.selection,
-    "editor.inactiveSelectionBackground":withAlpha(p.selection,"88"),"editor.selectionHighlightBackground":withAlpha(p.focus,"50"),
-    "editor.wordHighlightBackground":p.match,"editor.wordHighlightStrongBackground":withAlpha(p.focus,"80"),
+    "editor.lineHighlightBackground":p.line,"editor.lineHighlightBorder":p.border,
+    // Selection and occurrences retain their contrast in both surface variants.
+    "editor.selectionBackground":withAlpha(p.editorSelection,"B3"),
+    "editor.inactiveSelectionBackground":withAlpha(p.editorSelection,"66"),
+    "editor.selectionHighlightBackground":withAlpha(occurrence,"26"),"editor.selectionHighlightBorder":occurrence,
+    "editor.wordHighlightBackground":withAlpha(occurrence,"26"),"editor.wordHighlightBorder":occurrence,
+    "editor.wordHighlightStrongBackground":withAlpha(occurrence,"40"),"editor.wordHighlightStrongBorder":writeOccurrence,
+    "editor.wordHighlightTextBackground":withAlpha(occurrence,"26"),"editor.wordHighlightTextBorder":occurrence,
     "editor.findMatchBackground":oneDark?withAlpha(accent,"3D"):withAlpha(p.gold,"55"),"editor.findMatchHighlightBackground":oneDark?withAlpha(accent,"3D"):p.hover,
     "editor.findRangeHighlightBackground":p.match,"editor.hoverHighlightBackground":p.hover,
     "editorLineNumber.foreground":p.muted,"editorLineNumber.activeForeground":p.foreground,
@@ -125,8 +132,6 @@ function buildTheme(p,transparent,variant='classic'){
     const translucentDetails = {
       "editor.lineHighlightBackground":[p.line,"80"],
       "editor.inactiveLineHighlightBackground":[p.line,"66"],
-      "editor.selectionBackground":[p.selection,"A6"],
-      "editor.inactiveSelectionBackground":[p.selection,"80"],
       "list.activeSelectionBackground":[p.focus,"B3"],
       "list.inactiveSelectionBackground":[p.match,"99"],
       "list.focusBackground":[p.focus,"B3"],
